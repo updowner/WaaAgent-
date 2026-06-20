@@ -1,0 +1,58 @@
+version: "3.9"
+
+services:
+  whatsapp-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: whatsapp-ai-agent
+    restart: unless-stopped
+    user: "root"
+
+    env_file:
+      - .env
+
+    # Shared memory override — prevents Chromium crashes in Docker
+    shm_size: "256mb"
+
+    volumes:
+      # Persistent WhatsApp session (survives container restarts)
+      - ./.wwebjs_auth:/app/.wwebjs_auth
+      # Media vault — mount your promo videos/images here
+      - ./assets:/app/assets
+      # Contacts list and other data files
+      - ./data:/app/data
+      # Log files accessible from host
+      - ./logs:/app/logs
+      # Persistent SQLite database
+      - ./whatsapp_agent.db:/app/whatsapp_agent.db
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+    # Dashboard web port (accessible on the host at http://localhost:3001/dashboard)
+    # Change to "0.0.0.0:3001:3001" to expose to all interfaces (e.g. behind a reverse proxy)
+    ports:
+      - "127.0.0.1:3001:3001"
+
+    # Health check: verify the Node process is alive
+    healthcheck:
+      test: ["CMD", "node", "-e", "console.log('ok')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Optional: Uncomment to add a Redis instance for future queue persistence
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: whatsapp-redis
+  #   restart: unless-stopped
+  #   volumes:
+  #     - redis_data:/data
+
+# volumes:
+#   redis_data:

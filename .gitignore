@@ -1,0 +1,26 @@
+node_modules/
+.env
+.env.local
+.wwebjs_auth/
+.wwebjs_cache/
+logs/
+*.log
+
+# Database files
+whatsapp_agent.db
+whatsapp_agent.db-shm
+whatsapp_agent.db-wal
+
+# Sensitive data
+data/contacts.txt
+contact_control.json
+
+# Dependencies
+package-lock.json
+yarn.lock
+
+# OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

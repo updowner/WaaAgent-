@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Agent — Control Dashboard</title>
+  <meta name="description" content="Control panel for WhatsApp AI Agent — manage campaigns, contacts, AI personas and product knowledge.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/dashboard/style.css">
+</head>
+<body>
+
+<!-- ══ Login Screen ════════════════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">🤖</div>
+    <h1>Agent Dashboard</h1>
+    <p>WhatsApp AI Control Panel</p>
+    <div id="login-error"></div>
+    <form id="login-form">
+      <div class="form-group">
+        <label class="form-label" for="login-password">كلمة السر</label>
+        <input id="login-password" type="password" class="input" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <button id="login-btn" type="submit" class="btn btn-primary btn-full" style="margin-top:8px;">
+        <span>دخول</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ══ App Shell ═══════════════════════════════════════════════════════════════ -->
+<div id="app" class="hidden">
+  <!-- Sidebar -->
+  <nav class="sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🤖</div>
+      <div class="sidebar-logo-text">
+        Agent Control
+        <span>WhatsApp AI</span>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Main</div>
+    <button class="nav-item active" data-section="overview" id="nav-overview" aria-current="page">
+      <span class="nav-icon">📊</span> Overview
+    </button>
+    <button class="nav-item" data-section="campaign" id="nav-campaign">
+      <span class="nav-icon">📤</span> Bulk Campaign
+      <span class="nav-badge hidden" id="campaign-badge">0</span>
+    </button>
+    <button class="nav-item" data-section="contacts" id="nav-contacts">
+      <span class="nav-icon">👥</span> Contacts
+    </button>
+
+    <div class="nav-section-label">AI Config</div>
+    <button class="nav-item" data-section="personas" id="nav-personas">
+      <span class="nav-icon">🤖</span> AI Personas
+    </button>
+    <button class="nav-item" data-section="product" id="nav-product">
+      <span class="nav-icon">📦</span> Product Info
+    </button>
+
+    <div class="nav-section-label">System</div>
+    <button class="nav-item" data-section="settings" id="nav-settings">
+      <span class="nav-icon">⚙️</span> Settings
+    </button>
+
+    <div class="sidebar-footer">
+      <div class="bot-status-card">
+        <div class="bot-status-label">Bot Status</div>
+        <div class="bot-status-value">
+          <div class="status-dot" id="bot-status-dot"></div>
+          <span id="bot-status-text">Checking…</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <header class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Overview</div>
+        <div class="topbar-subtitle" id="topbar-subtitle">Live system status</div>
+      </div>
+      <div class="topbar-actions">
+        <button id="refresh-btn" class="btn btn-ghost btn-sm" title="Refresh data">🔄 Refresh</button>
+        <button id="logout-btn" class="btn btn-ghost btn-sm">Sign out</button>
+      </div>
+    </header>
+
+    <main class="page-scroll">
+
+      <!-- ══ SECTION: Overview ══════════════════════════════════════════════════ -->
+      <section class="section active" id="section-overview" aria-label="Overview">
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card"><span class="stat-icon">👥</span><div class="stat-value" id="stat-contacts">—</div><div class="stat-label">Total Contacts</div></div>
+          <div class="stat-card"><span class="stat-icon">✅</span><div class="stat-value" id="stat-active">—</div><div class="stat-label">Active (Bot On)</div></div>
+          <div class="stat-card"><span class="stat-icon">💬</span><div class="stat-value" id="stat-today">—</div><div class="stat-label">Messages Today</div></div>
+          <div class="stat-card"><span class="stat-icon">🗂️</span><div class="stat-value" id="stat-total-msgs">—</div><div class="stat-label">Total Messages</div></div>
+          <div class="stat-card"><span class="stat-icon">📤</span><div class="stat-value" id="stat-campaigns">—</div><div class="stat-label">Active Campaigns</div></div>
+          <div class="stat-card"><span class="stat-icon">🧠</span><div class="stat-value" id="stat-sessions">—</div><div class="stat-label">AI Sessions</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">⚡</span> Quick Actions</div>
+          </div>
+          <div class="flex gap-12" style="flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="navigate('campaign')">📤 New Campaign</button>
+            <button class="btn btn-ghost" onclick="navigate('contacts')">👥 Manage Contacts</button>
+            <button class="btn btn-ghost" onclick="navigate('personas')">🤖 Edit Personas</button>
+            <button class="btn btn-ghost" onclick="navigate('product')">📦 Update Product Info</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ SECTION: Campaign ══════════════════════════════════════════════════ -->
+      <section class="section" id="section-campaign" aria-label="Bulk Campaign">
+
+        <div class="grid-2 mb-24" style="align-items:start;">
+          <!-- New Campaign Form -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="icon">📤</span> New Campaign</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="camp-name">Campaign Name</label>
+              <input id="camp-name" type="text" class="input" placeholder="e.g. Product Launch June">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="camp-numbers">Phone Numbers (one per line or comma-separated)</label>
+              <textarea id="camp-numbers" class="textarea" style="min-height:140px;" placeholder="9665XXXXXXXX&#10;9715XXXXXXXX&#10;9625XXXXXXXX"></textarea>
+              <div class="text-sm text-muted mt-16" id="camp-count">0 numbers detected</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="camp-message">Message</label>
+              <textarea id="camp-message" class="textarea" style="min-height:100px;" placeholder="Write your message here..."></textarea>
+              <div class="text-sm text-muted mt-16" id="camp-msg-count">0 / 4096 chars</div>
+            </div>
+
+            <hr class="divider">
+            <div class="card-title mb-12" style="font-size:0.85rem;">⚙️ Batch Settings</div>
+
+            <div class="input-row mb-12">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label" for="camp-batch-size">Batch Size</label>
+                <input id="camp-batch-size" type="number" class="input" value="10" min="1" max="100">
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label" for="camp-batch-pause">Batch Pause (min)</label>
+                <input id="camp-batch-pause" type="number" class="input" value="15" min="1">
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label" for="camp-delay-min">Min Delay (sec)</label>
+                <input id="camp-delay-min" type="number" class="input" value="45" min="5">
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label" for="camp-delay-max">Max Delay (sec)</label>
+                <input id="camp-delay-max" type="number" class="input" value="90" min="10">
+              </div>
+            </div>
+
+            <button id="camp-start-btn" class="btn btn-primary btn-full mt-16">
+              🚀 Start Campaign
+            </button>
+          </div>
+
+          <!-- Active Campaign Jobs -->
+          <div>
+            <div class="card-title mb-16">📋 Campaign Jobs</div>
+            <div id="campaign-jobs-list">
+              <div class="empty-state">
+                <span class="emoji">📭</span>
+                <p>No campaigns yet</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ SECTION: Contacts ══════════════════════════════════════════════════ -->
+      <section class="section" id="section-contacts" aria-label="Contacts">
+        <div class="card mb-16">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">👥</span> Contacts</div>
+            <div class="flex gap-8">
+              <input id="contacts-search" type="text" class="input" style="width:200px;" placeholder="🔍 Search...">
+              <select id="contacts-filter" class="select" style="width:150px;">
+                <option value="">All statuses</option>
+                <option value="automated">Bot Active</option>
+                <option value="manual">Manual / Paused</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Number</th>
+                  <th>Messages</th>
+                  <th>Last Active</th>
+                  <th>Bot Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contacts-table-body">
+                <tr><td colspan="5" style="text-align:center;color:var(--text-2);padding:32px;">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ SECTION: Personas ══════════════════════════════════════════════════ -->
+      <section class="section" id="section-personas" aria-label="AI Personas">
+        <div class="flex justify-between items-center mb-16">
+          <div class="card-title" style="font-size:1rem;">🤖 AI Personas</div>
+          <button id="new-persona-btn" class="btn btn-accent btn-sm">+ New Persona</button>
+        </div>
+        <div class="persona-grid" id="personas-grid">
+          <div class="empty-state"><span class="emoji">🤖</span><p>Loading personas…</p></div>
+        </div>
+      </section>
+
+      <!-- ══ SECTION: Product Info ══════════════════════════════════════════════ -->
+      <section class="section" id="section-product" aria-label="Product Info">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">📦</span> Product Knowledge Base</div>
+            <button id="save-product-btn" class="btn btn-primary btn-sm">💾 Save</button>
+          </div>
+          <p class="text-muted text-sm mb-16">
+            هاي المعلومات بتتحقن تلقائياً في system prompt الـ AI عشان يعرف عن منتجك ويجاوب الكوستمور بشكل صحيح.
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="product-content">Product Information</label>
+            <textarea id="product-content" class="textarea" style="min-height:340px;" placeholder="اكتب هون معلومات المنتج...&#10;&#10;مثلاً:&#10;اسم المنتج: روبوت الشطرنج الذكي&#10;السعر: 299 دولار&#10;المميزات: يلعب شطرنج بذكاء اصطناعي...&#10;كيفية الطلب: تواصل معنا على واتساب..."></textarea>
+          </div>
+          <div class="text-sm text-muted" id="product-updated"></div>
+        </div>
+      </section>
+
+      <!-- ══ SECTION: Settings ══════════════════════════════════════════════════ -->
+      <section class="section" id="section-settings" aria-label="Settings">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">⚙️</span> System Configuration</div>
+          </div>
+          <div id="settings-content" style="color:var(--text-2);font-size:0.85rem;">Loading…</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══ Modals ═══════════════════════════════════════════════════════════════════ -->
+
+<!-- Contact History Modal -->
+<div class="modal-overlay" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="contact-modal-title">Chat History</h2>
+      <button class="modal-close" aria-label="Close" onclick="closeModal('contact-modal')">✕</button>
+    </div>
+    <div id="contact-modal-number" class="text-sm text-muted mb-12"></div>
+    <div id="contact-modal-memories" class="mb-16"></div>
+    <div class="chat-log" id="contact-chat-log"></div>
+    <div class="flex gap-8 mt-16">
+      <button id="contact-clear-btn" class="btn btn-danger btn-sm">🗑️ Clear History</button>
+    </div>
+  </div>
+</div>
+
+<!-- Persona Modal -->
+<div class="modal-overlay" id="persona-modal" role="dialog" aria-modal="true" aria-labelledby="persona-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="persona-modal-title">New Persona</h2>
+      <button class="modal-close" aria-label="Close" onclick="closeModal('persona-modal')">✕</button>
+    </div>
+    <input type="hidden" id="persona-edit-id">
+    <div class="input-row mb-12">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label" for="persona-name">Name</label>
+        <input id="persona-name" type="text" class="input" placeholder="e.g. Amjad">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label" for="persona-icon">Icon</label>
+        <input id="persona-icon" type="text" class="input" placeholder="👨" maxlength="4">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="persona-desc">Description</label>
+      <input id="persona-desc" type="text" class="input" placeholder="Brief description of this persona">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="persona-color">Color</label>
+      <input id="persona-color" type="color" class="input" value="#6366f1" style="height:42px;padding:4px 8px;cursor:pointer;">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="persona-prompt">System Prompt</label>
+      <textarea id="persona-prompt" class="textarea" style="min-height:220px;" placeholder="You are [name]...&#10;&#10;Write the full personality and behavior instructions here."></textarea>
+    </div>
+    <div class="flex gap-8 justify-between">
+      <button id="persona-save-btn" class="btn btn-accent">💾 Save Persona</button>
+      <button id="persona-delete-btn" class="btn btn-danger hidden">🗑️ Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container" aria-live="polite"></div>
+
+<script src="/dashboard/app.js"></script>
+</body>
+</html>

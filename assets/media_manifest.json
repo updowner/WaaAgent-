@@ -1,0 +1,27 @@
+{
+  "promo_video": {
+    "path": "./assets/promo.mp4",
+    "description": "Main promotional video showcasing the product",
+    "caption": "🎬 Check out what we've built for you!"
+  },
+  "product_image": {
+    "path": "./assets/product.jpg",
+    "description": "High-quality product showcase image",
+    "caption": "✨ Here's a closer look at the product."
+  },
+  "pricing_pdf": {
+    "path": "./assets/pricing.pdf",
+    "description": "Detailed pricing brochure / PDF",
+    "caption": "📄 Here's our pricing breakdown — let me know if you have questions!"
+  },
+  "demo_gif": {
+    "path": "./assets/demo.gif",
+    "description": "Quick animated GIF showing the product in action",
+    "caption": "⚡ A quick glimpse of it in action!"
+  },
+  "logo": {
+    "path": "./assets/logo.png",
+    "description": "Company logo image",
+    "caption": ""
+  }
+}

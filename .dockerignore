@@ -1,0 +1,34 @@
+# ── Node.js ────────────────────────────────────────────────────────────────────
+# CRITICAL: node_modules from host must NEVER be copied into the image.
+# They contain native addons (better-sqlite3, etc.) compiled for the host OS/Node version.
+# The Dockerfile's deps stage compiles them fresh inside the container.
+node_modules
+npm-debug.log*
+
+# ── WhatsApp session & runtime data ───────────────────────────────────────────
+# These are mounted as volumes at runtime — don't bake them into the image.
+.wwebjs_auth/
+.wwebjs_cache/
+whatsapp_agent.db
+logs/
+
+# ── Development & environment files ───────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Source control ─────────────────────────────────────────────────────────────
+.git/
+.gitignore
+
+# ── Editor & OS noise ──────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+*.md
+!README.md
